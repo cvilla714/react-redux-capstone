@@ -3,15 +3,20 @@ import { Link } from 'react-router-dom';
 import { connect } from 'react-redux';
 import PropTypes from 'prop-types';
 import Repos from '../repos/Repos';
+import ErrorMessage from '../../components/layout/ErrorMessage';
 import Spinner from '../../components/layout/Spinner';
-import { getUser, getUserRepos } from '../../redux/actions/index';
+import { clearError, getUser, getUserRepos } from '../../redux/actions/index';
 
 const User = ({
-  user, loading, repos, getUser, getUserRepos, match,
+  user, loading, error, repos, getUser, getUserRepos, clearError, match,
 }) => {
   useEffect(() => {
     getUser(match.params.login);
     getUserRepos(match.params.login);
+
+    return () => {
+      clearError();
+    };
   }, []);
 
   const {
@@ -32,6 +37,17 @@ const User = ({
 
   if (loading) return <Spinner />;
 
+  if (error) {
+    return (
+      <>
+        <Link to="/" className="btn btn-light">
+          Back to Search
+        </Link>
+        <ErrorMessage message={error} />
+      </>
+    );
+  }
+
   return (
     <>
       <Link to="/" className="btn btn-light">
@@ -51,7 +67,7 @@ const User = ({
             alt=""
             style={{ width: '150px' }}
           />
-          <h1>{name}</h1>
+          <h1>{name || login}</h1>
           <p>
             Location:
             {location}
@@ -65,7 +81,7 @@ const User = ({
             </>
           )}
           <a href={htmlUrl} className="btn btn-dark my-1">
-            Visit Github Profiel
+            Visit Github Profile
           </a>
           <ul>
             <li>
@@ -79,7 +95,7 @@ const User = ({
             <li>
               {company && (
                 <>
-                  <strong>Compnay: </strong>
+                  <strong>Company: </strong>
                   {company}
                 </>
               )}
@@ -87,7 +103,7 @@ const User = ({
             <li>
               {blog && (
                 <>
-                  <strong>Webiste: </strong>
+                  <strong>Website: </strong>
                   {blog}
                 </>
               )}
@@ -120,22 +136,28 @@ const User = ({
 
 User.defaultProps = {
   loading: false,
+  error: '',
   match: {},
   repos: [],
   getUser: PropTypes.func,
   getUserRepos: PropTypes.func,
+  clearError: PropTypes.func,
 };
 
 User.propTypes = {
   user: PropTypes.objectOf(Array).isRequired,
   loading: PropTypes.bool,
+  error: PropTypes.string,
   match: PropTypes.objectOf(Object),
   repos: PropTypes.arrayOf(Array),
   getUser: PropTypes.func,
   getUserRepos: PropTypes.func,
+  clearError: PropTypes.func,
 };
 const mapStateToProps = (state) => ({
   user: state.github.user,
+  loading: state.github.loading,
+  error: state.github.error,
 });
 
-export default connect(mapStateToProps, { getUser, getUserRepos })(User);
+export default connect(mapStateToProps, { getUser, getUserRepos, clearError })(User);
