@@ -1,0 +1,8 @@
+[build]
+  command = "npm run build"
+  publish = "build"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # react-scripts 4 uses webpack 4, which needs this on Node 17 and later
+  NODE_OPTIONS = "--openssl-legacy-provider"
