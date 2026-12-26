@@ -1,4 +1,5 @@
 import {
+  CLEAR_ERROR,
   CLEAR_USERS,
   GET_REPOS,
   GET_USER,
@@ -12,6 +13,7 @@ const initialState = {
   user: {},
   repos: [],
   loading: false,
+  error: '',
 };
 
 export default (state = initialState, action) => {
@@ -20,7 +22,7 @@ export default (state = initialState, action) => {
       return {
         ...state,
         users: action.payload,
-        laoding: false,
+        loading: false,
       };
     case GET_USER:
       return {
@@ -38,18 +40,24 @@ export default (state = initialState, action) => {
       return {
         ...state,
         repos: action.payload,
-
-        loading: false,
       };
     case SET_LOADING:
       return {
         ...state,
+        repos: [],
         loading: true,
+        error: '',
       };
     case LOGS_ERROR:
       return {
         ...state,
+        loading: false,
         error: action.payload,
+      };
+    case CLEAR_ERROR:
+      return {
+        ...state,
+        error: '',
       };
     default:
       return state;
